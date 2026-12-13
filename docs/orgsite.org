@@ -1,0 +1,18 @@
+#+TITLE: cl-ollama-kit
+#+DESCRIPTION: A Common Lisp client for Ollama's native and compatible HTTP APIs.
+#+SITE_URL: https://nerima-lisp.github.io/cl-ollama-kit/
+#+REPO_URL: https://github.com/nerima-lisp/cl-ollama-kit
+
+- [[file:src/index.org][Home]]
+- [[file:src/getting-started.org][Getting Started]]
+- Guide
+  - [[file:src/guide/native-api.org][Native API]]
+  - [[file:src/guide/openai-compatible-api.org][OpenAI-compatible API]]
+  - [[file:src/guide/anthropic-compatible-api.org][Anthropic-compatible API]]
+- Reference
+  - [[file:src/reference/api.org][API]]
+  - [[file:src/reference/conditions.org][Conditions]]
+  - [[file:src/reference/architecture.org][Architecture]]
+- Project
+  - [[file:src/project/development.org][Development]]
+  - [[file:src/project/migrating-from-2.x.org][Migrating from 2.x]]

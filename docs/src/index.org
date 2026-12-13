@@ -1,0 +1,17 @@
+#+TITLE: cl-ollama-kit documentation
+=cl-ollama-kit= is a Common Lisp client for Ollama's native API and its OpenAI-compatible and Anthropic-compatible endpoints. It uses =cl-http-kit= to send requests and =cl-http-message-kit= for HTTP request and response messages.
+
+* Start here
+- [[file:getting-started.org][Getting started]] covers client construction and common options.
+- [[file:guide/native-api.org][Native API guide]] covers generation, chat, embeddings, model operations, blobs, and web search and fetch.
+- [[file:guide/openai-compatible-api.org][OpenAI-compatible API guide]] covers the =/v1= endpoints.
+- [[file:guide/anthropic-compatible-api.org][Anthropic-compatible API guide]] covers the =/v1/messages= endpoint.
+
+* Reference
+- [[file:reference/api.org][API reference]] lists the exported functions, client accessors, and streaming callbacks.
+- [[file:reference/conditions.org][Conditions]] describes the condition hierarchy and its readers.
+- [[file:reference/architecture.org][Architecture]] describes HTTP transport, request and response handling, and stream parsing.
+
+* Project
+- [[file:project/development.org][Development]] describes the source layout and local checks.
+- [[file:project/migrating-from-2.x.org][Migrating from 2.x]] lists the removed and renamed exports.

@@ -5,15 +5,20 @@
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
 
     cl-nix-forge = {
-      url = "github:nerima-lisp/cl-nix-forge/v0.7.4";
+      url = "github:nerima-lisp/cl-nix-forge/v0.8.0";
       inputs.nixpkgs.follows = "nixpkgs";
+      inputs.orgsite.follows = "orgsite";
       inputs.treefmt-nix.follows = "treefmt-nix";
+    };
+
+    orgsite = {
+      url = "github:nerima-lisp/orgsite/v0.1.0";
+      inputs.nixpkgs.follows = "nixpkgs";
     };
 
     cl-weave = {
       url = "github:nerima-lisp/cl-weave/v1.5.0";
       inputs.nixpkgs.follows = "nixpkgs";
-      inputs.cl-nix-forge.follows = "cl-nix-forge";
       inputs.paredit-cli.follows = "paredit-cli";
       inputs.treefmt-nix.follows = "treefmt-nix";
     };
@@ -35,7 +40,6 @@
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.cl-host-kit.follows = "cl-host-kit";
       inputs.cl-weave.follows = "cl-weave";
-      inputs.cl-nix-forge.follows = "cl-nix-forge";
       inputs.treefmt-nix.follows = "treefmt-nix";
     };
 
@@ -43,7 +47,6 @@
       url = "github:nerima-lisp/cl-codec-kit/v0.6.0";
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.cl-weave.follows = "cl-weave";
-      inputs.cl-nix-forge.follows = "cl-nix-forge";
       inputs.treefmt-nix.follows = "treefmt-nix";
       inputs.paredit-cli.follows = "paredit-cli";
     };
@@ -54,7 +57,6 @@
       inputs.cl-date-kit.follows = "cl-date-kit";
       inputs.cl-host-kit.follows = "cl-host-kit";
       inputs.cl-weave.follows = "cl-weave";
-      inputs.cl-nix-forge.follows = "cl-nix-forge";
       inputs.treefmt-nix.follows = "treefmt-nix";
     };
 
@@ -62,7 +64,6 @@
       url = "github:nerima-lisp/cl-json-kit/v1.2.0";
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.cl-weave.follows = "cl-weave";
-      inputs.cl-nix-forge.follows = "cl-nix-forge";
       inputs.treefmt-nix.follows = "treefmt-nix";
     };
 
@@ -70,7 +71,6 @@
       url = "github:nerima-lisp/cl-date-kit/v1.2.0";
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.cl-weave.follows = "cl-weave";
-      inputs.cl-nix-forge.follows = "cl-nix-forge";
       inputs.treefmt-nix.follows = "treefmt-nix";
     };
 
@@ -96,7 +96,6 @@
       url = "github:nerima-lisp/cl-host-kit/v0.3.1";
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.cl-weave.follows = "cl-weave";
-      inputs.cl-nix-forge.follows = "cl-nix-forge";
       inputs.treefmt-nix.follows = "treefmt-nix";
     };
 
@@ -130,7 +129,6 @@
     cl-resilience-kit = {
       url = "github:nerima-lisp/cl-resilience-kit/v2.0.0";
       inputs.nixpkgs.follows = "nixpkgs";
-      inputs.cl-nix-forge.follows = "cl-nix-forge";
       inputs.cl-weave.follows = "cl-weave";
       inputs.paredit-cli.follows = "paredit-cli";
       inputs.treefmt-nix.follows = "treefmt-nix";
@@ -170,6 +168,7 @@
       self,
       nixpkgs,
       cl-nix-forge,
+      orgsite,
       cl-weave,
       treefmt-nix,
       paredit-cli,
@@ -301,6 +300,7 @@
       timeoutSeconds = 300;
 
       docs.root = ./docs;
+      docs.orgsite = orgsite;
 
       treefmt.evalModule = treefmt-nix.lib.evalModule;
 
@@ -441,32 +441,9 @@
       overrideOutputs =
         ctx:
         let
-          docsTimeoutSeconds = 120;
           treefmtTimeoutSeconds = 120;
-          docsSite = ctx.generated.packages.docs.overrideAttrs (oldAttrs: {
-            nativeBuildInputs = (oldAttrs.nativeBuildInputs or [ ]) ++ [ ctx.pkgs.coreutils ];
-            buildPhase =
-              builtins.replaceStrings
-                [ "mkdocs build --strict --config-file mkdocs.yml --site-dir \"$out\"" ]
-                [
-                  "timeout --kill-after=30s ${toString docsTimeoutSeconds}s mkdocs build --strict --config-file mkdocs.yml --site-dir \"$out\""
-                ]
-                oldAttrs.buildPhase;
-          });
         in
         {
-          packages.docs = docsSite;
-          checks.docs = ctx.generated.checks.docs.overrideAttrs (oldAttrs: {
-            site = docsSite;
-            nativeBuildInputs = (oldAttrs.nativeBuildInputs or [ ]) ++ [
-              ctx.pkgs.bash
-              ctx.pkgs.coreutils
-            ];
-            buildCommand = ''
-              timeout --kill-after=30s ${toString docsTimeoutSeconds}s \
-                ${ctx.pkgs.bash}/bin/bash -e -c ${ctx.pkgs.lib.escapeShellArg oldAttrs.buildCommand}
-            '';
-          });
           checks.formatting = ctx.generated.checks.formatting.overrideAttrs (oldAttrs: {
             nativeBuildInputs = (oldAttrs.nativeBuildInputs or [ ]) ++ [
               ctx.pkgs.bash
