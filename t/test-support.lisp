@@ -24,10 +24,10 @@
          (http-kit/client:make-http-client :transport-function
                                            (lambda
                                                (request &key
-                                                        timeout
-                                                        on-response-headers
-                                                        on-body-chunk
-                                                        &allow-other-keys)
+                                                          timeout
+                                                          on-response-headers
+                                                          on-body-chunk
+                                                &allow-other-keys)
                                              (let* ((http-response
                                                      (funcall request-function
                                                               request
@@ -94,27 +94,27 @@
 
 (defun loopback-http-server-request (server)
   (sb-thread:with-mutex ((%loopback-http-server-state-lock server))
-                        (%loopback-http-server-request server)))
+    (%loopback-http-server-request server)))
 
 (defun loopback-http-server-request-bytes (server)
   (sb-thread:with-mutex ((%loopback-http-server-state-lock server))
-                        (%loopback-http-server-request-bytes server)))
+    (%loopback-http-server-request-bytes server)))
 
 (defun loopback-http-server-eof-p (server)
   (sb-thread:with-mutex ((%loopback-http-server-state-lock server))
-                        (%loopback-http-server-eof-p server)))
+    (%loopback-http-server-eof-p server)))
 
 (defun loopback-http-server-server-error (server)
   (sb-thread:with-mutex ((%loopback-http-server-state-lock server))
-                        (%loopback-http-server-server-error server)))
+    (%loopback-http-server-server-error server)))
 
 (defun loopback-http-server-thread-joined-p (server)
   (sb-thread:with-mutex ((%loopback-http-server-state-lock server))
-                        (%loopback-http-server-thread-joined-p server)))
+    (%loopback-http-server-thread-joined-p server)))
 
 (defun loopback-http-server-listener-closed-p (server)
   (sb-thread:with-mutex ((%loopback-http-server-state-lock server))
-                        (%loopback-http-server-listener-closed-p server)))
+    (%loopback-http-server-listener-closed-p server)))
 
 (defun loopback-http-server-await-eof (server timeout-seconds)
   (unless (and (realp timeout-seconds) (not (minusp timeout-seconds)))
@@ -177,21 +177,20 @@ so the server sees whichever the timing of its own reads and writes allows."
 
 (defun %loopback-set-state (server slot value)
   (sb-thread:with-mutex ((%loopback-http-server-state-lock server))
-                        (ecase slot
-                          (:server-error
-                           (setf (%loopback-http-server-server-error server) value))
-                          (:thread-joined-p
-                           (setf (%loopback-http-server-thread-joined-p server) value))
-                          (:listener-closed-p
-                           (setf (%loopback-http-server-listener-closed-p
-                                  server) value)))))
+    (ecase slot
+      (:server-error
+       (setf (%loopback-http-server-server-error server) value))
+      (:thread-joined-p
+       (setf (%loopback-http-server-thread-joined-p server) value))
+      (:listener-closed-p
+       (setf (%loopback-http-server-listener-closed-p server) value)))))
 
 (defun %loopback-record-eof (server)
   (let ((new-eof-p nil))
     (sb-thread:with-mutex ((%loopback-http-server-state-lock server))
-                          (unless (%loopback-http-server-eof-p server)
-                            (setf (%loopback-http-server-eof-p server) t
-                                  new-eof-p t)))
+      (unless (%loopback-http-server-eof-p server)
+        (setf (%loopback-http-server-eof-p server) t
+              new-eof-p t)))
     (when new-eof-p
       (sb-thread:signal-semaphore (%loopback-http-server-eof-semaphore server)))
     new-eof-p))
@@ -199,19 +198,19 @@ so the server sees whichever the timing of its own reads and writes allows."
 (defun %loopback-record-request (server request bytes)
   (let ((first-request-p nil))
     (sb-thread:with-mutex ((%loopback-http-server-state-lock server))
-                          (unless (%loopback-http-server-request server)
-                            (setf (%loopback-http-server-request server) request
-                                  (%loopback-http-server-request-bytes server) bytes
-                                  first-request-p t))
-                          (incf (%loopback-http-server-request-count server)))
+      (unless (%loopback-http-server-request server)
+        (setf (%loopback-http-server-request server) request
+              (%loopback-http-server-request-bytes server) bytes
+              first-request-p t))
+      (incf (%loopback-http-server-request-count server)))
     (when first-request-p
       (sb-thread:signal-semaphore
        (%loopback-http-server-request-semaphore server)))))
 
 (defun %loopback-record-error (server condition)
   (sb-thread:with-mutex ((%loopback-http-server-state-lock server))
-                        (unless (%loopback-http-server-stop-requested-p server)
-                          (setf (%loopback-http-server-server-error server) condition))))
+    (unless (%loopback-http-server-stop-requested-p server)
+      (setf (%loopback-http-server-server-error server) condition))))
 
 (defun %read-loopback-http-request (stream)
   (let ((parser
@@ -252,11 +251,11 @@ so the server sees whichever the timing of its own reads and writes allows."
                                                                                                                     (when
                                                                                                                         complete-p
                                                                                                                       (return
-                                                                                                                       (values
-                                                                                                                        request
-                                                                                                                        (copy-seq
-                                                                                                                         request-bytes)
-                                                                                                                        nil)))))))
+                                                                                                                        (values
+                                                                                                                         request
+                                                                                                                         (copy-seq
+                                                                                                                          request-bytes)
+                                                                                                                         nil)))))))
 
 (defun %loopback-ascii-octets (string)
   (map '(vector (unsigned-byte 8))
@@ -390,7 +389,7 @@ so the server sees whichever the timing of its own reads and writes allows."
 (defun %loopback-wait-for-peer-eof (server stream)
   (loop for octet = (read-byte stream nil :eof)
         when (eq octet :eof)
-          do (%loopback-record-eof server) (return t)))
+        do (%loopback-record-eof server) (return t)))
 
 (defun %loopback-server-worker (server)
   (multiple-value-bind (stream peer-address peer-port)
@@ -429,12 +428,12 @@ so the server sees whichever the timing of its own reads and writes allows."
                                   t)))))
 
 (defun make-loopback-http-server (&key (status 200)
-                                       (headers nil)
-                                       body
-                                       chunks
-                                       (chunk-delay 0)
-                                       (behavior :response)
-                                       (keep-alive-p t))
+                                    (headers nil)
+                                    body
+                                    chunks
+                                    (chunk-delay 0)
+                                    (behavior :response)
+                                    (keep-alive-p t))
   (unless (and (integerp status) (<= 200 status 599))
     (error "Loopback HTTP status must be between 200 and 599, got ~S." status))
   (unless (and (listp headers) (every #'http-message-kit:http-header-p headers))
@@ -585,23 +584,23 @@ so the server sees whichever the timing of its own reads and writes allows."
           (format nil "cl-ollama-kit-test-~D.bin" (get-internal-real-time))
           (uiop:temporary-directory))))
     (unwind-protect
-        (progn
-          (with-open-file
-              (output pathname
+         (progn
+           (with-open-file
+               (output pathname
+                       :direction
+                       :output
+                       :if-exists
+                       :supersede
+                       :element-type
+                       '(unsigned-byte 8))
+             (write-sequence octets output))
+           (with-open-file
+               (input pathname
                       :direction
-                      :output
-                      :if-exists
-                      :supersede
+                      :input
                       :element-type
                       '(unsigned-byte 8))
-            (write-sequence octets output))
-          (with-open-file
-              (input pathname
-                     :direction
-                     :input
-                     :element-type
-                     '(unsigned-byte 8))
-            (funcall function input)))
+             (funcall function input)))
       (when (probe-file pathname)
         (delete-file pathname)))))
 

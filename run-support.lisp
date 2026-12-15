@@ -30,7 +30,7 @@
                              when (probe-file
                                    (merge-pathnames (format nil "~A.asd" system)
                                                     directory))
-                               collect directory))))
+                             collect directory))))
     (remove-duplicates directories :test #'equal)))
 
 (defun configure-local-source-registry (root &key include-test-dependencies)

@@ -74,18 +74,18 @@ become dynamically interned keywords.")
 
 (defstruct
     (client
-     (:constructor %make-client
-                   (&key base-url
-                         http-client
-                         owned-http-client-p
-                         headers
-                         timeout
-                         response-timeout
-                         idle-timeout
-                         max-input-length
-                         max-request-length
-                         api-key-p
-                         allow-insecure-http)))
+      (:constructor %make-client
+                    (&key base-url
+                          http-client
+                          owned-http-client-p
+                          headers
+                          timeout
+                          response-timeout
+                          idle-timeout
+                          max-input-length
+                          max-request-length
+                          api-key-p
+                          allow-insecure-http)))
   "Configuration and transport client for an Ollama client."
   (base-url (second (assoc :base-url *client-option-table*)) :type string)
   (http-client (second (assoc :http-client *client-option-table*)))

@@ -34,7 +34,7 @@
   (defun %openai-request-header-content (request name)
     (loop for header in (http-message-kit:http-request-headers request)
           when (string-equal name (http-message-kit:http-header-name header))
-            return (http-message-kit:http-header-content header)))
+          return (http-message-kit:http-header-content header)))
   (defun %openai-json-object (json)
     (json-kit:parse json :object-type :hash-table :array-type :vector))
   (defun %openai-first-model-id (value)

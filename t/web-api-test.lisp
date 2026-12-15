@@ -26,34 +26,34 @@
                                                       server)
                                                      "/api"))))
                      (unwind-protect
-                         (let* ((value
-                                 (ecase operation
-                                   (:search
-                                    (if explicit-p
-                                        (web-search client
-                                                    "Common Lisp"
-                                                    :max-results
-                                                    result-limit)
-                                        (web-search client "Common Lisp")))
-                                   (:fetch
-                                    (web-fetch client
-                                               "https://example.com/docs"))))
-                                (request (loopback-http-server-request server))
-                                (request-body (request-json-object request)))
-                           (assert (http-message-kit:http-request-p request))
-                           (assert (hash-table-p value))
-                           (assert
-                            (string-equal "POST"
-                                          (http-message-kit:http-request-method
-                                           request)))
-                           (assert
-                            (equal
-                             (if (eq operation :search)
-                                 "/api/web_search"
-                                 "/api/web_fetch")
-                             (http-message-kit:http-request-target request)))
-                           (ecase operation
-                             (:search
+                          (let* ((value
+                                  (ecase operation
+                                    (:search
+                                     (if explicit-p
+                                         (web-search client
+                                                     "Common Lisp"
+                                                     :max-results
+                                                     result-limit)
+                                         (web-search client "Common Lisp")))
+                                    (:fetch
+                                     (web-fetch client
+                                                "https://example.com/docs"))))
+                                 (request (loopback-http-server-request server))
+                                 (request-body (request-json-object request)))
+                            (assert (http-message-kit:http-request-p request))
+                            (assert (hash-table-p value))
+                            (assert
+                             (string-equal "POST"
+                                           (http-message-kit:http-request-method
+                                            request)))
+                            (assert
+                             (equal
+                              (if (eq operation :search)
+                                  "/api/web_search"
+                                  "/api/web_fetch")
+                              (http-message-kit:http-request-target request)))
+                            (ecase operation
+                              (:search
                                (assert
                                 (=
                                  (if explicit-p
@@ -85,7 +85,7 @@
                                          (gethash "url" result)))
                                  (assert
                                   (equal "Intro" (gethash "content" result)))))
-                             (:fetch
+                              (:fetch
                                (assert (= 1 (hash-table-count request-body)))
                                (assert
                                 (equal "https://example.com/docs"
@@ -101,22 +101,22 @@
           (it "rejects invalid web search and fetch arguments"
               (let ((client (make-client)))
                 (unwind-protect
-                    (dolist
-                        (thunk
-                         (list
-                          (lambda ()
-                            (web-search client nil))
-                          (lambda ()
-                            (web-search client "query" :max-results 0))
-                          (lambda ()
-                            (web-search client "query" :max-results 11))
-                          (lambda ()
-                            (web-search client "query" :max-results "3"))
-                          (lambda ()
-                            (web-fetch client nil))))
-                      (handler-case (progn
-                                      (funcall thunk)
-                                      (assert nil))
-                        (ollama-argument-error ()
-                          t)))
+                     (dolist
+                         (thunk
+                           (list
+                            (lambda ()
+                              (web-search client nil))
+                            (lambda ()
+                              (web-search client "query" :max-results 0))
+                            (lambda ()
+                              (web-search client "query" :max-results 11))
+                            (lambda ()
+                              (web-search client "query" :max-results "3"))
+                            (lambda ()
+                              (web-fetch client nil))))
+                       (handler-case (progn
+                                       (funcall thunk)
+                                       (assert nil))
+                         (ollama-argument-error ()
+                           t)))
                   (close-client client)))))

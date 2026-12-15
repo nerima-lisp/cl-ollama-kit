@@ -25,9 +25,9 @@
     path))
 
 (defun blob-exists-p (client digest
-                             &key
-                             (timeout +timeout-unspecified+)
-                             headers)
+                      &key
+                        (timeout +timeout-unspecified+)
+                        headers)
   "Return true when DIGEST is present in Ollama's blob store. A 404 returns NIL."
   (let ((response
          (perform-request client
@@ -44,10 +44,10 @@
         (t (%raise-http-error response client))))))
 
 (defun push-blob (client digest
-                         body
-                         &key
-                         (timeout +timeout-unspecified+)
-                         headers)
+                  body
+                  &key
+                    (timeout +timeout-unspecified+)
+                    headers)
   "Upload raw BODY to Ollama's blob store under DIGEST and return its response."
   (unless (or (stringp body) (%octet-vector-p body))
     (error 'ollama-argument-error

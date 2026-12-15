@@ -1,13 +1,13 @@
 (in-package #:ollama-kit/test)
 
 (define-condition http-transport-callback-error
-  (error)
+    (error)
   ())
 
 (defun %http-test-header-value (headers name)
   (loop for header in headers
         when (string-equal name (http-message-kit:http-header-name header))
-          return (http-message-kit:http-header-content header)))
+        return (http-message-kit:http-header-content header)))
 
 (defun %http-test-client (server &rest options)
   (apply #'make-client :base-url (loopback-http-server-url server) options))

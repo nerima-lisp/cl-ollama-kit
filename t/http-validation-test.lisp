@@ -122,7 +122,7 @@
                  (eq headers
                      (ollama-kit::%ensure-header headers "x-test" "two")))
                 (let ((with-new
-                       (ollama-kit::%ensure-header headers "y-test" "two")))
+                          (ollama-kit::%ensure-header headers "y-test" "two")))
                   (assert
                    (equal "two" (cdr (assoc "y-test" with-new :test #'string=)))))
                 (let ((forced
@@ -263,25 +263,26 @@
           (it "uses the default client limits"
               (let ((default-client (make-client)))
                 (unwind-protect
-                    (progn
-                      (assert (ollama-kit:client-p default-client))
-                      (assert (null (ollama-kit:client-timeout default-client)))
-                      (assert
-                       (= 300
-                          (ollama-kit:client-response-timeout default-client)))
-                      (assert
-                       (= 120 (ollama-kit:client-idle-timeout default-client)))
-                      (assert
-                       (= 16777216
-                          (ollama-kit:client-max-input-length default-client)))
-                      (assert
-                       (= 16777216
-                          (ollama-kit:client-max-request-length default-client)))
-                      (assert
-                       (null
-                        (ollama-kit:client-allow-insecure-http default-client)))
-                      (assert
-                       (not (ollama-kit:client-api-key-p default-client))))
+                     (progn
+                       (assert (ollama-kit:client-p default-client))
+                       (assert
+                        (null (ollama-kit:client-timeout default-client)))
+                       (assert
+                        (= 300
+                           (ollama-kit:client-response-timeout default-client)))
+                       (assert
+                        (= 120 (ollama-kit:client-idle-timeout default-client)))
+                       (assert
+                        (= 16777216
+                           (ollama-kit:client-max-input-length default-client)))
+                       (assert
+                        (= 16777216
+                           (ollama-kit:client-max-request-length default-client)))
+                       (assert
+                        (null
+                         (ollama-kit:client-allow-insecure-http default-client)))
+                       (assert
+                        (not (ollama-kit:client-api-key-p default-client))))
                   (close-client default-client))))
           (it "accepts a custom HTTP client and zero timeout"
               (let ((http-client
@@ -404,20 +405,20 @@
                (setf seen-request request)
                (response-with-text "{}")))))
       (unwind-protect
-          (progn
-            (dolist
-                (url
-                 (list "http://[::[1]/page" "https://user@example.test/page"))
-              (assert
-               (%signals-p (quote ollama-argument-error)
-                           (lambda ()
-                             (web-fetch client url))))
-              (assert (zerop transport-count)))
-            (web-fetch client "https://example.test/doc?x=1")
-            (assert (= 1 transport-count))
-            (assert
-             (equal "https://example.test/doc?x=1"
-                    (gethash "url" (request-json-object seen-request)))))
+           (progn
+             (dolist
+                 (url
+                   (list "http://[::[1]/page" "https://user@example.test/page"))
+               (assert
+                (%signals-p (quote ollama-argument-error)
+                            (lambda ()
+                              (web-fetch client url))))
+               (assert (zerop transport-count)))
+             (web-fetch client "https://example.test/doc?x=1")
+             (assert (= 1 transport-count))
+             (assert
+              (equal "https://example.test/doc?x=1"
+                     (gethash "url" (request-json-object seen-request)))))
         (close-client client))))
 
 (it "percent-encodes Unicode model names into one OpenAI path segment"
@@ -431,11 +432,11 @@
              :base-url
              ollama-kit::+openai-default-base-url+)))
       (unwind-protect
-          (progn
-            (openai-model client "éあ😀")
-            (assert
-             (equal "/v1/models/%C3%A9%E3%81%82%F0%9F%98%80"
-                    (http-message-kit:http-request-target seen-request))))
+           (progn
+             (openai-model client "éあ😀")
+             (assert
+              (equal "/v1/models/%C3%A9%E3%81%82%F0%9F%98%80"
+                     (http-message-kit:http-request-target seen-request))))
         (close-client client))))
 
 (it "forwards client transport and timeout options for OpenAI and Anthropic"
@@ -457,20 +458,20 @@
                                    :api-key
                                    "anthropic-test-key")))
       (unwind-protect
-          (progn
-            (assert (eq http-client (ollama-kit:client-http-client openai)))
-            (assert (= 17 (ollama-kit:client-response-timeout openai)))
-            (assert (= 9 (ollama-kit:client-idle-timeout openai)))
-            (assert (eq http-client (ollama-kit:client-http-client anthropic)))
-            (assert (= 13 (ollama-kit:client-response-timeout anthropic)))
-            (assert (= 5 (ollama-kit:client-idle-timeout anthropic)))
-            (assert
-             (equal "anthropic-test-key"
-                    (cdr
-                     (assoc "x-api-key"
-                            (ollama-kit:client-headers anthropic)
-                            :test
-                            (function string-equal))))))
+           (progn
+             (assert (eq http-client (ollama-kit:client-http-client openai)))
+             (assert (= 17 (ollama-kit:client-response-timeout openai)))
+             (assert (= 9 (ollama-kit:client-idle-timeout openai)))
+             (assert (eq http-client (ollama-kit:client-http-client anthropic)))
+             (assert (= 13 (ollama-kit:client-response-timeout anthropic)))
+             (assert (= 5 (ollama-kit:client-idle-timeout anthropic)))
+             (assert
+              (equal "anthropic-test-key"
+                     (cdr
+                      (assoc "x-api-key"
+                             (ollama-kit:client-headers anthropic)
+                             :test
+                             (function string-equal))))))
         (close-client openai)
         (close-client anthropic))))
 

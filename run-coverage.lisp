@@ -72,12 +72,12 @@ in the measured source set."
     (format t "~&Coverage statistics: ~S~%" statistics)
     (dolist
         (file
-         (uiop:symbol-call '#:cl-weave
-                           '#:coverage-file-statistics
-                           :include-pathnames
-                           include-pathnames
-                           :exclude-pathnames
-                           exclude-pathnames))
+          (uiop:symbol-call '#:cl-weave
+                            '#:coverage-file-statistics
+                            :include-pathnames
+                            include-pathnames
+                            :exclude-pathnames
+                            exclude-pathnames))
       (format t
               "~&~A: expressions ~D/~D, branches ~D/~D~%"
               (namestring (getf file :pathname))
@@ -87,12 +87,12 @@ in the measured source set."
               (getf file :branch-total)))
     (dolist
         (entry
-         (uiop:symbol-call '#:cl-weave
-                           '#:coverage-uncovered-form-locations
-                           :include-pathnames
-                           include-pathnames
-                           :exclude-pathnames
-                           exclude-pathnames))
+          (uiop:symbol-call '#:cl-weave
+                            '#:coverage-uncovered-form-locations
+                            :include-pathnames
+                            include-pathnames
+                            :exclude-pathnames
+                            exclude-pathnames))
       (format t "~&Uncovered forms in ~A:~%" (namestring (car entry)))
       (if (cdr entry)
           (dolist (location (cdr entry))

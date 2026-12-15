@@ -1,5 +1,5 @@
 (define-condition ollama-error
-  (error)
+    (error)
   ((message :initarg
             :message
             :reader
@@ -12,7 +12,7 @@
      (write-string (ollama-error-message condition) stream))))
 
 (define-condition ollama-argument-error
-  (ollama-error)
+    (ollama-error)
   ((detail :initarg
            :detail
            :initform
@@ -24,7 +24,7 @@
   (:documentation "Signals an invalid client or API argument."))
 
 (define-condition ollama-transport-error
-  (ollama-error)
+    (ollama-error)
   ((cause :initarg
           :cause
           :reader
@@ -35,21 +35,21 @@
 
 (defmacro define-transport-condition (name docstring)
   `(define-condition ,name
-     (ollama-transport-error)
+       (ollama-transport-error)
      ()
      (:documentation ,docstring)))
 
 (define-transport-condition ollama-idle-timeout
-                            "Signals that no body chunk arrived before the idle timeout.")
+    "Signals that no body chunk arrived before the idle timeout.")
 
 (define-transport-condition ollama-response-timeout
-                            "Signals that response headers did not arrive before the response timeout.")
+    "Signals that response headers did not arrive before the response timeout.")
 
 (define-transport-condition ollama-cancelled
-                            "Signals cancellation requested by the caller.")
+    "Signals cancellation requested by the caller.")
 
 (define-condition ollama-protocol-error
-  (ollama-error)
+    (ollama-error)
   ((detail :initarg
            :detail
            :reader
@@ -59,7 +59,7 @@
   (:documentation "Signals an invalid response from a network boundary."))
 
 (define-condition ollama-stream-error
-  (ollama-protocol-error)
+    (ollama-protocol-error)
   ((event :initarg
           :event
           :reader
@@ -75,7 +75,7 @@
   (:documentation "Signals an error event received in a streaming response."))
 
 (define-condition ollama-http-error
-  (ollama-error)
+    (ollama-error)
   ((status :initarg
            :status
            :reader
@@ -97,7 +97,7 @@
   (:documentation "Signals a non-successful HTTP status."))
 
 (define-condition ollama-api-error
-  (ollama-http-error)
+    (ollama-http-error)
   ((data :initarg
          :data
          :reader

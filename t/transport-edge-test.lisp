@@ -320,10 +320,10 @@
       (http-kit/client::%client-cancellation-token-register-handler cancel-token
                                                                     (lambda ()
                                                                       (cl-concurrent-kit:with-lock-held
-                                                                       (cancel-lock)
-                                                                       (setf expiry-observed-p t)
-                                                                       (cl-concurrent-kit:condition-notify
-                                                                        cancel-condition))))
+                                                                          (cancel-lock)
+                                                                        (setf expiry-observed-p t)
+                                                                        (cl-concurrent-kit:condition-notify
+                                                                         cancel-condition))))
       (handler-case (ollama-kit::%call-with-http-timeout-monitor cancel-token
                                                                  0
                                                                  nil
@@ -336,11 +336,11 @@
                                                                              response-header-callback
                                                                              body-chunk-callback))
                                                                    (cl-concurrent-kit:with-lock-held
-                                                                    (cancel-lock)
-                                                                    (loop until expiry-observed-p
-                                                                          do (cl-concurrent-kit:condition-wait
-                                                                              cancel-condition
-                                                                              cancel-lock)))
+                                                                       (cancel-lock)
+                                                                     (loop until expiry-observed-p
+                                                                           do (cl-concurrent-kit:condition-wait
+                                                                               cancel-condition
+                                                                               cancel-lock)))
                                                                    :response))
         (ollama-response-timeout (caught)
           (setf condition caught)))
@@ -393,9 +393,9 @@
                          (http-kit/client:make-http-client :transport-function
                                                            (lambda
                                                                (request &key
-                                                                        on-response-headers
-                                                                        on-body-chunk
-                                                                        &allow-other-keys)
+                                                                          on-response-headers
+                                                                          on-body-chunk
+                                                                &allow-other-keys)
                                                              (declare (ignore
                                                                        request))
                                                              (funcall

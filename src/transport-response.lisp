@@ -50,10 +50,10 @@ BODY is passed through as text or octets."
     (error 'ollama-argument-error :message "CLIENT must be an Ollama client."))
   (%validate-keyword-options options
                              '(:body :stream-p
-                                     :timeout
-                                     :headers
-                                     :content-type
-                                     :accept))
+                               :timeout
+                               :headers
+                               :content-type
+                               :accept))
   (let* ((body-supplied-p (%keyword-option-supplied-p options :body))
          (body (%keyword-option options :body nil))
          (stream-p (%keyword-option options :stream-p nil))

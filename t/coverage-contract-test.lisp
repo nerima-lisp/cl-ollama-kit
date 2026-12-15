@@ -7,8 +7,8 @@
                  ollama-kit::%request-json-value
                  generated-json-endpoint
                  (ollama-kit::client &key
-                                     ollama-kit::timeout
-                                     ollama-kit::headers)
+                  ollama-kit::timeout
+                  ollama-kit::headers)
                  :post
                  "/coverage"
                  :documentation
@@ -30,38 +30,38 @@
                        "http://localhost"))
                      (result nil))
                 (unwind-protect
-                    (progn
-                      (assert (fboundp 'generated-json-endpoint))
-                      (assert
-                       (equal '("CLIENT" "&KEY" "TIMEOUT" "HEADERS")
-                              (mapcar #'symbol-name
-                                      (funcall lambda-list-function
-                                               (fdefinition
-                                                'generated-json-endpoint)))))
-                      (setf result (funcall
-                                    (fdefinition 'generated-json-endpoint)
-                                    client
-                                    :timeout
-                                    17
-                                    :headers
-                                    '(("x-coverage" . "json-endpoint"))))
-                      (assert (http-message-kit:http-request-p sent-request))
-                      (assert
-                       (string= "POST"
-                                (http-message-kit:http-request-method
-                                 sent-request)))
-                      (assert
-                       (string= "/coverage"
-                                (http-message-kit:http-request-target
-                                 sent-request)))
-                      (assert (= 17 sent-timeout))
-                      (assert
-                       (string= "json-endpoint"
-                                (http-message-kit:http-header-value
-                                 (http-message-kit:http-request-headers
-                                  sent-request)
-                                 "x-coverage")))
-                      (assert (equal "observed" (gethash "event" result))))
+                     (progn
+                       (assert (fboundp 'generated-json-endpoint))
+                       (assert
+                        (equal '("CLIENT" "&KEY" "TIMEOUT" "HEADERS")
+                               (mapcar #'symbol-name
+                                       (funcall lambda-list-function
+                                                (fdefinition
+                                                 'generated-json-endpoint)))))
+                       (setf result (funcall
+                                     (fdefinition 'generated-json-endpoint)
+                                     client
+                                     :timeout
+                                     17
+                                     :headers
+                                     '(("x-coverage" . "json-endpoint"))))
+                       (assert (http-message-kit:http-request-p sent-request))
+                       (assert
+                        (string= "POST"
+                                 (http-message-kit:http-request-method
+                                  sent-request)))
+                       (assert
+                        (string= "/coverage"
+                                 (http-message-kit:http-request-target
+                                  sent-request)))
+                       (assert (= 17 sent-timeout))
+                       (assert
+                        (string= "json-endpoint"
+                                 (http-message-kit:http-header-value
+                                  (http-message-kit:http-request-headers
+                                   sent-request)
+                                  "x-coverage")))
+                       (assert (equal "observed" (gethash "event" result))))
                   (close-client client)))
               (handler-case (progn
                               (macroexpand-1
@@ -69,8 +69,8 @@
                                  (function list)
                                  generated-invalid-endpoint
                                  (ollama-kit::client &key
-                                                     ollama-kit::timeout
-                                                     ollama-kit::headers)
+                                  ollama-kit::timeout
+                                  ollama-kit::headers)
                                  :get
                                  "/invalid"))
                               (assert nil))
@@ -84,18 +84,18 @@
                         (find-symbol "FUNCTION-LAMBDA-LIST" "SB-INTROSPECT")))))
                 (dolist
                     (contract
-                     '((ollama-kit::call-with-openai-stream :sse
-                                                            "text/event-stream")
-                       (ollama-kit::call-with-ollama-stream :ndjson
-                                                            "application/x-ndjson")
-                       (ollama-kit::call-with-anthropic-stream :sse
-                                                               "text/event-stream")))
+                      '((ollama-kit::call-with-openai-stream :sse
+                         "text/event-stream")
+                        (ollama-kit::call-with-ollama-stream :ndjson
+                         "application/x-ndjson")
+                        (ollama-kit::call-with-anthropic-stream :sse
+                         "text/event-stream")))
                   (destructuring-bind (name wire-format accept) contract
                     (macroexpand-1
                      `(ollama-kit::define-event-stream-consumer ,name
-                                                                ,wire-format
-                                                                ,accept
-                                                                "Generated event stream consumer."))
+                          ,wire-format
+                        ,accept
+                        "Generated event stream consumer."))
                     (let* ((sent-request nil)
                            (events nil)
                            (client
@@ -111,44 +111,45 @@
                              :base-url
                              "http://localhost")))
                       (unwind-protect
-                          (progn
-                            (assert (fboundp name))
-                            (assert
-                             (equal
-                              '("CLIENT" "METHOD"
-                                         "PATH"
-                                         "EVENT-FUNCTION"
-                                         "&REST"
-                                         "OPTIONS")
-                              (mapcar #'symbol-name
-                                      (funcall lambda-list-function
-                                               (fdefinition name)))))
-                            (funcall (fdefinition name)
-                                     client
-                                     :post
-                                     "/stream"
-                                     (lambda (event)
-                                       (push event events)
-                                       :stop))
-                            (assert
-                             (http-message-kit:http-request-p sent-request))
-                            (assert
-                             (string= "POST"
-                                      (http-message-kit:http-request-method
-                                       sent-request)))
-                            (assert
-                             (string= "/stream"
-                                      (http-message-kit:http-request-target
-                                       sent-request)))
-                            (assert
-                             (string= accept
-                                      (http-message-kit:http-header-value
-                                       (http-message-kit:http-request-headers
-                                        sent-request)
-                                       "Accept")))
-                            (assert (= 1 (length events)))
-                            (assert
-                             (equal "observed" (gethash "event" (first events)))))
+                           (progn
+                             (assert (fboundp name))
+                             (assert
+                              (equal
+                               '("CLIENT" "METHOD"
+                                 "PATH"
+                                 "EVENT-FUNCTION"
+                                 "&REST"
+                                 "OPTIONS")
+                               (mapcar #'symbol-name
+                                       (funcall lambda-list-function
+                                                (fdefinition name)))))
+                             (funcall (fdefinition name)
+                                      client
+                                      :post
+                                      "/stream"
+                                      (lambda (event)
+                                        (push event events)
+                                        :stop))
+                             (assert
+                              (http-message-kit:http-request-p sent-request))
+                             (assert
+                              (string= "POST"
+                                       (http-message-kit:http-request-method
+                                        sent-request)))
+                             (assert
+                              (string= "/stream"
+                                       (http-message-kit:http-request-target
+                                        sent-request)))
+                             (assert
+                              (string= accept
+                                       (http-message-kit:http-header-value
+                                        (http-message-kit:http-request-headers
+                                         sent-request)
+                                        "Accept")))
+                             (assert (= 1 (length events)))
+                             (assert
+                              (equal "observed"
+                                     (gethash "event" (first events)))))
                         (close-client client))))))))
 
 (describe "argument and continuation contracts"
@@ -270,8 +271,8 @@
               (multiple-value-bind (name lambda-list method path stream-name)
                   (ollama-kit::%validate-endpoint-declaration 'endpoint
                                                               '(client &key
-                                                                       timeout
-                                                                       headers)
+                                                                timeout
+                                                                headers)
                                                               :post
                                                               "/generate"
                                                               'endpoint-stream)
@@ -295,26 +296,26 @@
                                 (assert
                                  (equal
                                   '(client body
-                                           event-function
-                                           &key
-                                           timeout
-                                           headers
-                                           (response-timeout
-                                            ollama-kit::+timeout-unspecified+)
-                                           (idle-timeout
-                                            ollama-kit::+timeout-unspecified+)
-                                           cancel-token)
+                                    event-function
+                                    &key
+                                    timeout
+                                    headers
+                                    (response-timeout
+                                     ollama-kit::+timeout-unspecified+)
+                                    (idle-timeout
+                                     ollama-kit::+timeout-unspecified+)
+                                    cancel-token)
                                   (ollama-kit::%validate-stream-endpoint-lambda-list
                                    '(client body
-                                            event-function
-                                            &key
-                                            timeout
-                                            headers
-                                            (response-timeout
-                                             ollama-kit::+timeout-unspecified+)
-                                            (idle-timeout
-                                             ollama-kit::+timeout-unspecified+)
-                                            cancel-token))))
+                                     event-function
+                                     &key
+                                     timeout
+                                     headers
+                                     (response-timeout
+                                      ollama-kit::+timeout-unspecified+)
+                                     (idle-timeout
+                                      ollama-kit::+timeout-unspecified+)
+                                     cancel-token))))
                                 (ollama-kit::%validate-stream-endpoint-lambda-list
                                  '(client &key timeout headers)))
                               (assert nil))
@@ -328,44 +329,40 @@
                   t))
               (dolist
                   (declaration
-                   '((ollama-kit::define-json-endpoint
-                      ollama-kit::%request-json-value
-                      :endpoint
-                      (client &key timeout headers)
-                      :get
-                      "/version")
-                     (ollama-kit::define-json-endpoint
-                      ollama-kit::%request-json-value
-                      endpoint
-                      (&key timeout headers)
-                      :get
-                      "/version")
-                     (ollama-kit::define-json-endpoint
-                      ollama-kit::%request-json-value
-                      endpoint
-                      (client &key timeout headers)
-                      get
-                      "/version")
-                     (ollama-kit::define-json-endpoint
-                      ollama-kit::%request-json-value
-                      endpoint
-                      (client &key timeout headers)
-                      :get
-                      "version")
-                     (ollama-kit::define-openai-stream-endpoint endpoint
-                                                                (client &key
-                                                                        timeout
-                                                                        headers)
-                                                                :get
-                                                                "/models")
-                     (ollama-kit::define-native-stream-pair endpoint
-                                                            nil
-                                                            (client &key
-                                                                    timeout
-                                                                    headers)
-                                                            :post
-                                                            "/generate"
-                                                            nil)))
+                    '((ollama-kit::define-json-endpoint
+                          ollama-kit::%request-json-value
+                          :endpoint
+                        (client &key timeout headers)
+                        :get
+                        "/version")
+                      (ollama-kit::define-json-endpoint
+                          ollama-kit::%request-json-value
+                          endpoint
+                        (&key timeout headers)
+                        :get
+                        "/version")
+                      (ollama-kit::define-json-endpoint
+                          ollama-kit::%request-json-value
+                          endpoint
+                        (client &key timeout headers)
+                        get
+                        "/version")
+                      (ollama-kit::define-json-endpoint
+                          ollama-kit::%request-json-value
+                          endpoint
+                        (client &key timeout headers)
+                        :get
+                        "version")
+                      (ollama-kit::define-openai-stream-endpoint endpoint
+                          (client &key timeout headers)
+                        :get
+                        "/models")
+                      (ollama-kit::define-native-stream-pair endpoint
+                          nil
+                        (client &key timeout headers)
+                        :post
+                        "/generate"
+                        nil)))
                 (handler-case (progn
                                 (macroexpand-1 declaration)
                                 (assert nil))
@@ -410,9 +407,9 @@
                       '(lambda (stream-p)
                          (ollama-kit::%json-object
                           (cons "body-mode"
-                                (if stream-p
-                                    "stream"
-                                    "json")))))
+                           (if stream-p
+                               "stream"
+                               "json")))))
                      (form
                       (list 'ollama-kit::define-native-stream-pair
                             'generated-endpoint
@@ -433,29 +430,26 @@
                 (assert
                  (equal
                   '(client ollama-kit::event-function
-                           &key
-                           timeout
-                           headers
-                           (ollama-kit::response-timeout
-                            ollama-kit::+timeout-unspecified+)
-                           (ollama-kit::idle-timeout
-                            ollama-kit::+timeout-unspecified+)
-                           ollama-kit::cancel-token)
+                    &key
+                    timeout
+                    headers
+                    (ollama-kit::response-timeout
+                     ollama-kit::+timeout-unspecified+)
+                    (ollama-kit::idle-timeout ollama-kit::+timeout-unspecified+)
+                    ollama-kit::cancel-token)
                   (third stream-definition)))
                 (eval
                  '(ollama-kit::define-native-stream-pair generated-endpoint
-                                                         generated-stream
-                                                         (client &key
-                                                                 timeout
-                                                                 headers)
-                                                         :post
-                                                         "/generate"
-                                                         (lambda (stream-p)
-                                                           (ollama-kit::%json-object
-                                                            (cons "body-mode"
-                                                                  (if stream-p
-                                                                      "stream"
-                                                                      "json"))))))
+                   generated-stream
+                   (client &key timeout headers)
+                   :post
+                   "/generate"
+                   (lambda (stream-p)
+                     (ollama-kit::%json-object
+                      (cons "body-mode"
+                            (if stream-p
+                                "stream"
+                                "json"))))))
                 (let* ((json-body (make-hash-table :test (quote equal)))
                        (stream-body (make-hash-table :test (quote equal)))
                        (stream-event (make-hash-table :test (quote equal)))
@@ -470,46 +464,46 @@
                            (response-with-text
                             (format nil "{\"event\":\"observed\"}~%"))))))
                   (unwind-protect
-                      (progn
-                        (let ((json-result
-                               (funcall (symbol-function 'generated-endpoint)
-                                        client
-                                        :timeout
-                                        5
-                                        :headers
-                                        nil)))
-                          (assert
-                           (equal "observed" (gethash "event" json-result))))
-                        (funcall (symbol-function 'generated-stream)
-                                 client
-                                 (lambda (event)
-                                   (setf stream-event event)
-                                   :stop)
-                                 :timeout
-                                 5
-                                 :headers
-                                 nil
-                                 :response-timeout
-                                 5
-                                 :idle-timeout
-                                 5
-                                 :cancel-token
-                                 (http-kit/client:make-http-cancellation-token))
-                        (assert (equal "json" (gethash "body-mode" json-body)))
-                        (assert
-                         (equal "stream" (gethash "body-mode" stream-body)))
-                        (assert
-                         (equal "observed" (gethash "event" stream-event))))
+                       (progn
+                         (let ((json-result
+                                (funcall (symbol-function 'generated-endpoint)
+                                         client
+                                         :timeout
+                                         5
+                                         :headers
+                                         nil)))
+                           (assert
+                            (equal "observed" (gethash "event" json-result))))
+                         (funcall (symbol-function 'generated-stream)
+                                  client
+                                  (lambda (event)
+                                    (setf stream-event event)
+                                    :stop)
+                                  :timeout
+                                  5
+                                  :headers
+                                  nil
+                                  :response-timeout
+                                  5
+                                  :idle-timeout
+                                  5
+                                  :cancel-token
+                                  (http-kit/client:make-http-cancellation-token))
+                         (assert (equal "json" (gethash "body-mode" json-body)))
+                         (assert
+                          (equal "stream" (gethash "body-mode" stream-body)))
+                         (assert
+                          (equal "observed" (gethash "event" stream-event))))
                     (close-client client))))
               (dolist
                   (body-form
-                   '(42 (quote not-a-lambda)
-                        (lambda (stream-p extra)
-                          stream-p)
-                        (lambda (:stream-p)
-                          stream-p)
-                        (lambda stream-p
-                          stream-p)))
+                    '(42 (quote not-a-lambda)
+                      (lambda (stream-p extra)
+                        stream-p)
+                      (lambda (:stream-p)
+                        stream-p)
+                      (lambda stream-p
+                        stream-p)))
                 (handler-case (progn
                                 (ollama-kit::%inline-stream-body-form body-form
                                                                       nil)
@@ -522,13 +516,13 @@
                                        (append arguments
                                                '(generated-stream-endpoint
                                                  (client body
-                                                         event-function
-                                                         &key
-                                                         timeout
-                                                         headers
-                                                         response-timeout
-                                                         idle-timeout
-                                                         cancel-token)
+                                                  event-function
+                                                  &key
+                                                  timeout
+                                                  headers
+                                                  response-timeout
+                                                  idle-timeout
+                                                  cancel-token)
                                                  :post
                                                  "/stream"
                                                  nil)))
@@ -569,8 +563,8 @@
            (reason expected-condition-type lambda-list expected-message)
            (dolist
                (macro
-                '(ollama-kit::define-openai-stream-endpoint
-                  ollama-kit::define-anthropic-stream-endpoint))
+                 '(ollama-kit::define-openai-stream-endpoint
+                   ollama-kit::define-anthropic-stream-endpoint))
              (let ((condition nil))
                (handler-case (macroexpand-1
                               (list macro
@@ -604,9 +598,9 @@
            (missing-timeout lambda-list)
            (dolist
                (macro
-                (quote
-                 (ollama-kit::define-openai-stream-endpoint
-                  ollama-kit::define-anthropic-stream-endpoint)))
+                 (quote
+                  (ollama-kit::define-openai-stream-endpoint
+                      ollama-kit::define-anthropic-stream-endpoint)))
              (let ((condition nil))
                (handler-case (macroexpand-1
                               (list macro
@@ -619,24 +613,24 @@
                (assert (typep condition (quote program-error))))))
           (it-each
            ((ollama-kit::define-openai-stream-endpoint generated-openai-stream
-                                                       (client body
-                                                               event-function
-                                                               &key
-                                                               timeout
-                                                               response-timeout
-                                                               idle-timeout
-                                                               headers
-                                                               cancel-token))
+                (client body
+                        event-function
+                        &key
+                        timeout
+                        response-timeout
+                        idle-timeout
+                        headers
+                        cancel-token))
             (ollama-kit::define-anthropic-stream-endpoint
-             generated-anthropic-stream
-             (client body
-                     event-function
-                     &key
-                     timeout
-                     response-timeout
-                     idle-timeout
-                     headers
-                     cancel-token)))
+                generated-anthropic-stream
+                (client body
+                        event-function
+                        &key
+                        timeout
+                        response-timeout
+                        idle-timeout
+                        headers
+                        cancel-token)))
            "expands ~A stream endpoint names and lambda lists"
            (macro expected-name lambda-list)
            (let ((expansion
@@ -649,15 +643,15 @@
 (describe "coverage boundary contracts"
           (it "executes inline input, JSON, and native option helpers"
               (locally
-                (declare (notinline ollama-kit::%utf8-character-octets
-                                    ollama-kit::%utf8-octet-length
-                                    ollama-kit::%json-supplied-p
-                                    ollama-kit::%json-enum
-                                    ollama-kit::%json-array
-                                    ollama-kit::%optional-json-pair
-                                    ollama-kit::%stream-option-pair
-                                    ollama-kit::%native-bool
-                                    ollama-kit::%native-think))
+                  (declare (notinline ollama-kit::%utf8-character-octets
+                                      ollama-kit::%utf8-octet-length
+                                      ollama-kit::%json-supplied-p
+                                      ollama-kit::%json-enum
+                                      ollama-kit::%json-array
+                                      ollama-kit::%optional-json-pair
+                                      ollama-kit::%stream-option-pair
+                                      ollama-kit::%native-bool
+                                      ollama-kit::%native-think))
                 (assert
                  (= 1 (ollama-kit::%utf8-character-octets (code-char #x41))))
                 (assert
@@ -725,13 +719,12 @@
            (handler-case (progn
                            (macroexpand-1
                             '(ollama-kit::define-native-stream-pair endpoint
-                                                                    endpoint-stream
-                                                                    (client)
-                                                                    :post
-                                                                    "/generate"
-                                                                    (lambda
-                                                                        (stream-p)
-                                                                      stream-p)))
+                              endpoint-stream
+                              (client)
+                              :post
+                              "/generate"
+                              (lambda (stream-p)
+                                stream-p)))
                            (assert nil))
              (program-error ()
                t))))

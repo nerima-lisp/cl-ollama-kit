@@ -65,71 +65,71 @@
           (it "validates response types and maps non-success HTTP responses"
               (let ((client (make-client :max-input-length 64)))
                 (unwind-protect
-                    (progn
-                      (assert (not (ollama-kit::response-success-p nil)))
-                      (assert
-                       (not (ollama-kit::response-success-p "not a response")))
-                      (assert
-                       (%signals-p 'ollama-protocol-error
-                                   (lambda ()
-                                     (ollama-kit::%ensure-success nil client))))
-                      (let ((response
-                             (http-message-kit:make-http-response :status
-                                                                  200
-                                                                  :body
-                                                                  (cl-codec-kit:string-to-octets
-                                                                   "{}"
-                                                                   :encoding
-                                                                   :utf-8))))
-                        (assert
-                         (eq response
-                             (ollama-kit::%ensure-success response client))))
-                      (let ((response
-                             (http-message-kit:make-http-response :status
-                                                                  500
-                                                                  :body
-                                                                  (cl-codec-kit:string-to-octets
-                                                                   "server failure"
-                                                                   :encoding
-                                                                   :utf-8))))
-                        (assert
-                         (%signals-p 'ollama-http-error
-                                     (lambda ()
-                                       (ollama-kit::%ensure-success response
-                                                                    client)))))
-                      (let ((response
-                             (http-message-kit:make-http-response :status
-                                                                  404
-                                                                  :body
-                                                                  (cl-codec-kit:string-to-octets
-                                                                   "{\"error\":\"missing\"}"
-                                                                   :encoding
-                                                                   :utf-8))))
-                        (assert
-                         (%signals-p 'ollama-api-error
-                                     (lambda ()
-                                       (ollama-kit::%ensure-success response
-                                                                    client))))))
+                     (progn
+                       (assert (not (ollama-kit::response-success-p nil)))
+                       (assert
+                        (not (ollama-kit::response-success-p "not a response")))
+                       (assert
+                        (%signals-p 'ollama-protocol-error
+                                    (lambda ()
+                                      (ollama-kit::%ensure-success nil client))))
+                       (let ((response
+                              (http-message-kit:make-http-response :status
+                                                                   200
+                                                                   :body
+                                                                   (cl-codec-kit:string-to-octets
+                                                                    "{}"
+                                                                    :encoding
+                                                                    :utf-8))))
+                         (assert
+                          (eq response
+                              (ollama-kit::%ensure-success response client))))
+                       (let ((response
+                              (http-message-kit:make-http-response :status
+                                                                   500
+                                                                   :body
+                                                                   (cl-codec-kit:string-to-octets
+                                                                    "server failure"
+                                                                    :encoding
+                                                                    :utf-8))))
+                         (assert
+                          (%signals-p 'ollama-http-error
+                                      (lambda ()
+                                        (ollama-kit::%ensure-success response
+                                                                     client)))))
+                       (let ((response
+                              (http-message-kit:make-http-response :status
+                                                                   404
+                                                                   :body
+                                                                   (cl-codec-kit:string-to-octets
+                                                                    "{\"error\":\"missing\"}"
+                                                                    :encoding
+                                                                    :utf-8))))
+                         (assert
+                          (%signals-p 'ollama-api-error
+                                      (lambda ()
+                                        (ollama-kit::%ensure-success response
+                                                                     client))))))
                   (close-client client))))
           (it
            "signals an HTTP error with an empty body for invalid UTF-8 error responses"
            (let ((client (make-client :max-input-length 64))
                  (condition nil))
              (unwind-protect
-                 (let ((response
-                        (http-message-kit:make-http-response :status
-                                                             500
-                                                             :body
-                                                             (make-array 2
-                                                                         :element-type
-                                                                         '(unsigned-byte
-                                                                           8)
-                                                                         :initial-contents
-                                                                         '(#xc3
-                                                                           #x28)))))
-                   (handler-case (ollama-kit::%ensure-success response client)
-                     (ollama-http-error (caught)
-                       (setf condition caught))))
+                  (let ((response
+                         (http-message-kit:make-http-response :status
+                                                              500
+                                                              :body
+                                                              (make-array 2
+                                                                          :element-type
+                                                                          '(unsigned-byte
+                                                                            8)
+                                                                          :initial-contents
+                                                                          '(#xc3
+                                                                            #x28)))))
+                    (handler-case (ollama-kit::%ensure-success response client)
+                      (ollama-http-error (caught)
+                        (setf condition caught))))
                (close-client client))
              (assert (typep condition 'ollama-http-error))
              (assert (= 500 (ollama-http-error-status condition)))
@@ -138,9 +138,9 @@
               (let ((client (make-client))
                     (condition nil))
                 (unwind-protect
-                    (handler-case (request-raw client :get "/version" :accept)
-                      (ollama-argument-error (caught)
-                        (setf condition caught)))
+                     (handler-case (request-raw client :get "/version" :accept)
+                       (ollama-argument-error (caught)
+                         (setf condition caught)))
                   (close-client client))
                 (assert (typep condition 'ollama-argument-error))
                 (assert
@@ -150,9 +150,9 @@
               (let ((client (make-client))
                     (condition nil))
                 (unwind-protect
-                    (handler-case (request-raw client :get "/version" 17 nil)
-                      (ollama-argument-error (caught)
-                        (setf condition caught)))
+                     (handler-case (request-raw client :get "/version" 17 nil)
+                       (ollama-argument-error (caught)
+                         (setf condition caught)))
                   (close-client client))
                 (assert (typep condition 'ollama-argument-error))
                 (assert

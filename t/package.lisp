@@ -1,43 +1,43 @@
 (defpackage #:ollama-kit/test
-            (:use #:cl #:ollama-kit)
-            (:shadowing-import-from #:cl-weave #:describe)
-            (:import-from #:cl-weave
-                          #:it
-                          #:it-each
-                          #:it-property
-                          #:it-fuzz
-                          #:gen-integer
-                          #:expect
-                          #:run-all
-                          #:with-continuation-values
-                          #:with-soft-assertions)
-            (:export #:run-tests))
+  (:use #:cl #:ollama-kit)
+  (:shadowing-import-from #:cl-weave #:describe)
+  (:import-from #:cl-weave
+                #:it
+                #:it-each
+                #:it-property
+                #:it-fuzz
+                #:gen-integer
+                #:expect
+                #:run-all
+                #:with-continuation-values
+                #:with-soft-assertions)
+  (:export #:run-tests))
 
 (in-package #:ollama-kit/test)
 
 (defun run-tests (&key (reporter :spec)
-                       (stream *standard-output*)
-                       name-filter
-                       location-filter
-                       test-path-filter
-                       include-tags
-                       exclude-tags
-                       shard
-                       order
-                       seed
-                       bail
-                       retry
-                       (timeout-ms 10000)
-                       max-workers
-                       coverage
-                       coverage-output
-                       coverage-report-directory
-                       coverage-include-pathnames
-                       coverage-exclude-pathnames
-                       coverage-minimum-expression
-                       coverage-minimum-branch
-                       (pass-with-no-tests nil)
-                       (coverage-reset t))
+                    (stream *standard-output*)
+                    name-filter
+                    location-filter
+                    test-path-filter
+                    include-tags
+                    exclude-tags
+                    shard
+                    order
+                    seed
+                    bail
+                    retry
+                    (timeout-ms 10000)
+                    max-workers
+                    coverage
+                    coverage-output
+                    coverage-report-directory
+                    coverage-include-pathnames
+                    coverage-exclude-pathnames
+                    coverage-minimum-expression
+                    coverage-minimum-branch
+                    (pass-with-no-tests nil)
+                    (coverage-reset t))
   "Run the complete cl-ollama-kit specification suite."
   (unless
       (run-all :reporter

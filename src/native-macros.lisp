@@ -6,7 +6,7 @@
     (t nil)))
 
 (define-condition %stream-endpoint-lambda-list-error
-  (program-error simple-condition)
+    (program-error simple-condition)
   ()
   (:report
    (lambda (condition stream)
@@ -22,7 +22,7 @@
             for variable = (%lambda-list-spec-variable spec)
             when (and (symbolp variable)
                       (string-equal (symbol-name variable) name))
-              return variable))))
+            return variable))))
 
 (defun %endpoint-keyword-variables (lambda-list)
   (let ((timeout-var (%endpoint-keyword-variable lambda-list "TIMEOUT"))
@@ -39,12 +39,12 @@
        (not
         (member name
                 '(&optional &rest
-                            &body
-                            &key
-                            &allow-other-keys
-                            &aux
-                            &whole
-                            &environment)
+                  &body
+                  &key
+                  &allow-other-keys
+                  &aux
+                  &whole
+                  &environment)
                 :test
                 #'eq))))
 
@@ -63,11 +63,11 @@
        (not (find #\# path))))
 
 (defun %validate-endpoint-declaration (name lambda-list
-                                            method
-                                            path
-                                            &optional
-                                            (stream-name nil
-                                                         stream-name-supplied-p))
+                                       method
+                                       path
+                                       &optional
+                                         (stream-name nil
+                                                      stream-name-supplied-p))
   (unless (%valid-endpoint-name-p name)
     (error 'program-error))
   (unless (%valid-endpoint-lambda-list-p lambda-list)
@@ -127,12 +127,12 @@ declarative and removes a runtime closure and FUNCALL from every request."
        ,@(cddr body-form))))
 
 (defun %expand-json-endpoint (request-function name
-                                               lambda-list
-                                               method
-                                               path
-                                               body-form
-                                               body-form-supplied-p
-                                               documentation)
+                              lambda-list
+                              method
+                              path
+                              body-form
+                              body-form-supplied-p
+                              documentation)
   (%validate-endpoint-declaration name lambda-list method path)
   (let ((client-var (first lambda-list)))
     (multiple-value-bind (timeout-var headers-var)
@@ -159,13 +159,12 @@ declarative and removes a runtime closure and FUNCALL from every request."
                                   ,headers-var))))))
 
 (defmacro define-json-endpoint (request-function name
-                                                 lambda-list
-                                                 method
-                                                 path
-                                                 &key
-                                                 (body-form nil
-                                                            body-form-supplied-p)
-                                                 documentation)
+                                lambda-list
+                                method
+                                path
+                                &key
+                                  (body-form nil body-form-supplied-p)
+                                  documentation)
   "Define a JSON endpoint from its request contract."
   (unless (symbolp request-function)
     (error 'program-error))
@@ -179,11 +178,11 @@ declarative and removes a runtime closure and FUNCALL from every request."
                          documentation))
 
 (defun %expand-stream-endpoint (stream-opener body-transformer
-                                              name
-                                              lambda-list
-                                              method
-                                              path
-                                              documentation)
+                                name
+                                lambda-list
+                                method
+                                path
+                                documentation)
   (unless (and (symbolp stream-opener) (symbolp body-transformer))
     (error 'program-error))
   (%validate-endpoint-declaration name lambda-list method path)
@@ -220,9 +219,9 @@ declarative and removes a runtime closure and FUNCALL from every request."
                          ,cancel-token-var)))))
 
 (defun %expand-openai-stream-endpoint (name lambda-list
-                                            method
-                                            path
-                                            documentation)
+                                       method
+                                       path
+                                       documentation)
   (%expand-stream-endpoint 'call-with-openai-stream
                            '%openai-stream-body
                            name
@@ -232,18 +231,18 @@ declarative and removes a runtime closure and FUNCALL from every request."
                            documentation))
 
 (defmacro define-openai-stream-endpoint (name lambda-list
-                                              method
-                                              path
-                                              &key
-                                              documentation)
+                                         method
+                                         path
+                                         &key
+                                           documentation)
   "Define an OpenAI-compatible SSE endpoint with forced stream mode."
   (%expand-openai-stream-endpoint name lambda-list method path documentation))
 
 (defmacro define-anthropic-stream-endpoint (name lambda-list
-                                                 method
-                                                 path
-                                                 &key
-                                                 documentation)
+                                            method
+                                            path
+                                            &key
+                                              documentation)
   "Define an Anthropic-compatible SSE callback endpoint."
   (%expand-stream-endpoint 'call-with-anthropic-stream
                            '%anthropic-stream-body
@@ -254,14 +253,14 @@ declarative and removes a runtime closure and FUNCALL from every request."
                            documentation))
 
 (defun %expand-native-stream-pair (name stream-name
-                                        lambda-list
-                                        method
-                                        path
-                                        body-form
-                                        documentation
-                                        stream-documentation
-                                        stream-body-form
-                                        stream-body-form-supplied-p)
+                                   lambda-list
+                                   method
+                                   path
+                                   body-form
+                                   documentation
+                                   stream-documentation
+                                   stream-body-form
+                                   stream-body-form-supplied-p)
   (%validate-endpoint-declaration name lambda-list method path stream-name)
   (let* ((client-var (first lambda-list))
          (key-position (position '&key lambda-list))
@@ -318,15 +317,15 @@ declarative and removes a runtime closure and FUNCALL from every request."
                                     cancel-token))))))
 
 (defmacro define-native-stream-pair (name stream-name
-                                          lambda-list
-                                          method
-                                          path
-                                          body-form
-                                          &key
-                                          documentation
-                                          stream-documentation
-                                          (stream-body-form nil
-                                                            stream-body-form-supplied-p))
+                                     lambda-list
+                                     method
+                                     path
+                                     body-form
+                                     &key
+                                       documentation
+                                       stream-documentation
+                                       (stream-body-form nil
+                                                         stream-body-form-supplied-p))
   "Define the JSON and streaming forms of one native endpoint.
 
 BODY-FORM must be a literal one-argument lambda accepting a boolean stream

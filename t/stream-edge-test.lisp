@@ -12,18 +12,18 @@
            (name stream-function timeout-option)
            (let ((client (make-client)))
              (unwind-protect
-                 (assert
-                  (handler-case (progn
-                                  (funcall stream-function
-                                           client
-                                           :post
-                                           "/stream"
-                                           (function identity)
-                                           timeout-option
-                                           -1)
-                                  nil)
-                    (ollama-argument-error ()
-                      t)))
+                  (assert
+                   (handler-case (progn
+                                   (funcall stream-function
+                                            client
+                                            :post
+                                            "/stream"
+                                            (function identity)
+                                            timeout-option
+                                            -1)
+                                   nil)
+                     (ollama-argument-error ()
+                       t)))
                (close-client client)))))
 
 (describe "stream callback HTTP lifecycle"

@@ -10,7 +10,7 @@
                                                                  index
                                                                  (1+ index)))
           when (eq :stop outcome)
-            do (return :stop)))
+          do (return :stop)))
   (describe "Incremental NDJSON framing"
             (it-each (("LF" :lf) ("CRLF" :crlf) ("EOF" :eof))
                      "decodes one JSON record terminated by ~A"
@@ -166,19 +166,19 @@
                        (events nil)
                        (client-closed-p nil))
                   (unwind-protect
-                      (progn
-                        (generate-stream client
-                                         "tiny"
-                                         "prompt"
-                                         (lambda (event)
-                                           (push event events)))
-                        (assert (= 1 (length events)))
-                        (assert
-                         (equal "日本😀" (gethash "response" (first events))))
-                        (assert (eq t (gethash "done" (first events))))
-                        (close-client client)
-                        (setf client-closed-p t)
-                        (assert (loopback-http-server-await-eof server 1.5)))
+                       (progn
+                         (generate-stream client
+                                          "tiny"
+                                          "prompt"
+                                          (lambda (event)
+                                            (push event events)))
+                         (assert (= 1 (length events)))
+                         (assert
+                          (equal "日本😀" (gethash "response" (first events))))
+                         (assert (eq t (gethash "done" (first events))))
+                         (close-client client)
+                         (setf client-closed-p t)
+                         (assert (loopback-http-server-await-eof server 1.5)))
                     (unless client-closed-p
                       (close-client client))
                     (close-loopback-http-server server))))
@@ -213,36 +213,35 @@
                    (setf condition caught)))
                (ecase outcome
                  (:signal
-                   (assert (typep condition 'ollama-stream-error))
-                   (assert (null events))
-                   (assert
-                    (equal expected-message (ollama-error-message condition)))
-                   (assert (= 1 (ollama-stream-error-line condition)))
-                   (let* ((event (ollama-stream-error-event condition))
-                          (error-data (gethash "error" event)))
-                     (assert
-                      (eq event (ollama-protocol-error-detail condition)))
-                     (if expected-code
-                         (progn
-                           (assert (hash-table-p error-data))
-                           (assert
-                            (equal expected-message
-                                   (gethash "message" error-data)))
-                           (assert
-                            (eql expected-code (gethash "code" error-data))))
-                         (assert (equal expected-message error-data)))))
+                  (assert (typep condition 'ollama-stream-error))
+                  (assert (null events))
+                  (assert
+                   (equal expected-message (ollama-error-message condition)))
+                  (assert (= 1 (ollama-stream-error-line condition)))
+                  (let* ((event (ollama-stream-error-event condition))
+                         (error-data (gethash "error" event)))
+                    (assert (eq event (ollama-protocol-error-detail condition)))
+                    (if expected-code
+                        (progn
+                          (assert (hash-table-p error-data))
+                          (assert
+                           (equal expected-message
+                                  (gethash "message" error-data)))
+                          (assert
+                           (eql expected-code (gethash "code" error-data))))
+                        (assert (equal expected-message error-data)))))
                  (:deliver
-                   (assert (null condition))
-                   (assert (= 1 (length events)))
-                   (let* ((event (first events))
-                          (error-data (gethash "error" event)))
-                     (assert (hash-table-p event))
-                     (assert (hash-table-p error-data))
-                     (assert (eql expected-code (gethash "code" error-data)))
-                     (multiple-value-bind (message present-p)
-                         (gethash "message" error-data)
-                       (declare (ignore message))
-                       (assert (not present-p))))))))
+                  (assert (null condition))
+                  (assert (= 1 (length events)))
+                  (let* ((event (first events))
+                         (error-data (gethash "error" event)))
+                    (assert (hash-table-p event))
+                    (assert (hash-table-p error-data))
+                    (assert (eql expected-code (gethash "code" error-data)))
+                    (multiple-value-bind (message present-p)
+                        (gethash "message" error-data)
+                      (declare (ignore message))
+                      (assert (not present-p))))))))
             (it "rejects scalar JSON stream events with protocol details"
                 (let* ((events nil)
                        (condition nil)

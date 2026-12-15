@@ -18,17 +18,15 @@
                  (lambda (condition)
                    (setf failure-condition condition)))
                 (with-soft-assertions (expect success-value :to-be t)
-                                      (expect failure-condition :to-be nil)
-                                      (expect success-response
-                                              :to-satisfy
-                                              (lambda (response)
-                                                (http-message-kit:http-response-p
-                                                 response)))
-                                      (expect
-                                       (http-message-kit:http-response-status
-                                        success-response)
-                                       :to-be
-                                       200)))
+                  (expect failure-condition :to-be nil)
+                  (expect success-response
+                          :to-satisfy
+                          (lambda (response)
+                            (http-message-kit:http-response-p response)))
+                  (expect
+                   (http-message-kit:http-response-status success-response)
+                   :to-be
+                   200)))
               (let ((failure-condition nil))
                 (call-with-json
                  (client-with-request-function
@@ -57,39 +55,37 @@
                  (success-values nil)
                  (failure-value :unset))
              (with-ollama-continuations
-              ((progn
-                 (incf success-evaluations)
-                 (lambda (&rest values)
-                   (setf success-values values)))
-               (progn
-                 (incf failure-evaluations)
-                 (lambda (condition)
-                   (setf failure-value condition))))
-              (values :left :right))
+                 ((progn
+                    (incf success-evaluations)
+                    (lambda (&rest values)
+                      (setf success-values values)))
+                  (progn
+                    (incf failure-evaluations)
+                    (lambda (condition)
+                      (setf failure-value condition))))
+               (values :left :right))
              (with-soft-assertions (expect success-evaluations :to-be 1)
-                                   (expect failure-evaluations :to-be 1)
-                                   (expect success-values
-                                           :to-equal
-                                           '(:left :right))
-                                   (expect failure-value :to-be :unset))))
+               (expect failure-evaluations :to-be 1)
+               (expect success-values :to-equal '(:left :right))
+               (expect failure-value :to-be :unset))))
           (it "rejects non-function continuations before running the body"
               (with-soft-assertions
-               (expect
-                (%signals-p 'ollama-argument-error
-                            (lambda ()
-                              (with-ollama-continuations
-                               (nil
-                                (lambda (condition)
-                                  (declare (ignore condition))))
-                               (error "body must not run"))))
-                :to-be
-                t)
-               (expect
-                (%signals-p 'ollama-argument-error
-                            (lambda ()
-                              (with-ollama-continuations
-                               ((lambda (&rest values)
-                                  (declare (ignore values))) nil)
-                               (error "body must not run"))))
-                :to-be
-                t))))
+                  (expect
+                   (%signals-p 'ollama-argument-error
+                               (lambda ()
+                                 (with-ollama-continuations
+                                     (nil
+                                      (lambda (condition)
+                                        (declare (ignore condition))))
+                                   (error "body must not run"))))
+                   :to-be
+                   t)
+                (expect
+                 (%signals-p 'ollama-argument-error
+                             (lambda ()
+                               (with-ollama-continuations
+                                   ((lambda (&rest values)
+                                      (declare (ignore values))) nil)
+                                 (error "body must not run"))))
+                 :to-be
+                 t))))

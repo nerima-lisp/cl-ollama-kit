@@ -23,10 +23,10 @@
   url)
 
 (defun web-search (client query
-                          &key
-                          (max-results +json-unspecified+)
-                          (timeout +timeout-unspecified+)
-                          headers)
+                   &key
+                     (max-results +json-unspecified+)
+                     (timeout +timeout-unspecified+)
+                     headers)
   "Search the web through Ollama's `/web_search` endpoint.
 
 The endpoint is provided by Ollama Cloud. Configure CLIENT with the cloud

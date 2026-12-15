@@ -100,10 +100,10 @@
             (loop for option in *client-option-table*
                   for name = (first option)
                   unless (eq name :api-key)
-                    append (list name
-                                 (if (eq name :http-client)
-                                     http-client
-                                     (getf option-values name)))))
+                  append (list name
+                               (if (eq name :http-client)
+                                   http-client
+                                   (getf option-values name)))))
            (derived-initargs
             (list :owned-http-client-p
                   owned-http-client-p

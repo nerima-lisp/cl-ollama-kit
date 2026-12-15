@@ -13,12 +13,12 @@
   (%json-object-with-field body "stream" t))
 
 (define-json-endpoint %request-json-value
-                      openai-models
-                      (client &key (timeout +timeout-unspecified+) headers)
-                      :get
-                      "/models"
-                      :documentation
-                      "List models through `/v1/models`.")
+    openai-models
+  (client &key (timeout +timeout-unspecified+) headers)
+  :get
+  "/models"
+  :documentation
+  "List models through `/v1/models`.")
 
 (defun %openai-model-has-path-separator-p (model)
   (or (find #\/ model)
@@ -58,93 +58,93 @@
                          headers)))
 
 (define-json-endpoint %request-json-value
-                      openai-chat-completions
-                      (client body &key (timeout +timeout-unspecified+) headers)
-                      :post
-                      "/chat/completions"
-                      :body-form
-                      body
-                      :documentation
-                      "Create a chat completion using a JSON object BODY.")
+    openai-chat-completions
+  (client body &key (timeout +timeout-unspecified+) headers)
+  :post
+  "/chat/completions"
+  :body-form
+  body
+  :documentation
+  "Create a chat completion using a JSON object BODY.")
 
 (define-openai-stream-endpoint openai-chat-completions-stream
-                               (client body
-                                       event-function
-                                       &key
-                                       (timeout +timeout-unspecified+)
-                                       (response-timeout +timeout-unspecified+)
-                                       (idle-timeout +timeout-unspecified+)
-                                       headers
-                                       cancel-token)
-                               :post
-                               "/chat/completions"
-                               :documentation
-                               "Stream a chat completion using an OpenAI-compatible request BODY.")
+    (client body
+            event-function
+            &key
+            (timeout +timeout-unspecified+)
+            (response-timeout +timeout-unspecified+)
+            (idle-timeout +timeout-unspecified+)
+            headers
+            cancel-token)
+  :post
+  "/chat/completions"
+  :documentation
+  "Stream a chat completion using an OpenAI-compatible request BODY.")
 
 (define-json-endpoint %request-json-value
-                      openai-completions
-                      (client body &key (timeout +timeout-unspecified+) headers)
-                      :post
-                      "/completions"
-                      :body-form
-                      body
-                      :documentation
-                      "Create a text completion using an OpenAI-compatible request BODY.")
+    openai-completions
+  (client body &key (timeout +timeout-unspecified+) headers)
+  :post
+  "/completions"
+  :body-form
+  body
+  :documentation
+  "Create a text completion using an OpenAI-compatible request BODY.")
 
 (define-openai-stream-endpoint openai-completions-stream
-                               (client body
-                                       event-function
-                                       &key
-                                       (timeout +timeout-unspecified+)
-                                       (response-timeout +timeout-unspecified+)
-                                       (idle-timeout +timeout-unspecified+)
-                                       headers
-                                       cancel-token)
-                               :post
-                               "/completions"
-                               :documentation
-                               "Stream a text completion using an OpenAI-compatible request BODY.")
+    (client body
+            event-function
+            &key
+            (timeout +timeout-unspecified+)
+            (response-timeout +timeout-unspecified+)
+            (idle-timeout +timeout-unspecified+)
+            headers
+            cancel-token)
+  :post
+  "/completions"
+  :documentation
+  "Stream a text completion using an OpenAI-compatible request BODY.")
 
 (define-json-endpoint %request-json-value
-                      openai-embeddings
-                      (client body &key (timeout +timeout-unspecified+) headers)
-                      :post
-                      "/embeddings"
-                      :body-form
-                      body
-                      :documentation
-                      "Create embeddings using an OpenAI-compatible request BODY.")
+    openai-embeddings
+  (client body &key (timeout +timeout-unspecified+) headers)
+  :post
+  "/embeddings"
+  :body-form
+  body
+  :documentation
+  "Create embeddings using an OpenAI-compatible request BODY.")
 
 (define-json-endpoint %request-json-value
-                      openai-responses
-                      (client body &key (timeout +timeout-unspecified+) headers)
-                      :post
-                      "/responses"
-                      :body-form
-                      body
-                      :documentation
-                      "Create a response through Ollama's experimental `/v1/responses` API.")
+    openai-responses
+  (client body &key (timeout +timeout-unspecified+) headers)
+  :post
+  "/responses"
+  :body-form
+  body
+  :documentation
+  "Create a response through Ollama's experimental `/v1/responses` API.")
 
 (define-openai-stream-endpoint openai-responses-stream
-                               (client body
-                                       event-function
-                                       &key
-                                       (timeout +timeout-unspecified+)
-                                       (response-timeout +timeout-unspecified+)
-                                       (idle-timeout +timeout-unspecified+)
-                                       headers
-                                       cancel-token)
-                               :post
-                               "/responses"
-                               :documentation
-                               "Stream a response through Ollama's experimental `/v1/responses` API.")
+    (client body
+            event-function
+            &key
+            (timeout +timeout-unspecified+)
+            (response-timeout +timeout-unspecified+)
+            (idle-timeout +timeout-unspecified+)
+            headers
+            cancel-token)
+  :post
+  "/responses"
+  :documentation
+  "Stream a response through Ollama's experimental `/v1/responses` API.")
 
 (define-json-endpoint %request-json-value
-                      openai-images
-                      (client body &key (timeout +timeout-unspecified+) headers)
-                      :post
-                      "/images/generations"
-                      :body-form
-                      body
-                      :documentation
-                      "Generate images through Ollama's experimental `/v1/images/generations` API.")
+    openai-images
+  (client body &key (timeout +timeout-unspecified+) headers)
+  :post
+  "/images/generations"
+  :body-form
+  body
+  :documentation
+  "Generate images through Ollama's experimental `/v1/images/generations` API.")

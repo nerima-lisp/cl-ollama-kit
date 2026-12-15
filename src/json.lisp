@@ -62,11 +62,11 @@ plain Common Lisp alist is never guessed to be a JSON object by accident."
     (t (values nil nil))))
 
 (defun make-message (role content
-                          &key
-                          (name +json-unspecified+)
-                          (tool-calls +json-unspecified+)
-                          (thinking +json-unspecified+)
-                          (images +json-unspecified+))
+                     &key
+                       (name +json-unspecified+)
+                       (tool-calls +json-unspecified+)
+                       (thinking +json-unspecified+)
+                       (images +json-unspecified+))
   "Create a chat message JSON object accepted by the native chat endpoint."
   (%json-object (cons "role" (%json-enum role))
                 (cons "content" content)

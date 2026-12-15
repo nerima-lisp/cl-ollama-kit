@@ -36,7 +36,7 @@ SUCCESS receives the parsed JSON value and HTTP response as two arguments.
 FAILURE receives an OLLAMA-ERROR condition.  Programming errors in the
 continuations themselves are deliberately not intercepted."
   (with-ollama-continuations (success failure)
-                             (apply #'request-json client method path arguments)))
+    (apply #'request-json client method path arguments)))
 
 (defmacro define-event-stream-consumer (name wire-format content-type docstring)
   (let ((function-name name)
@@ -54,27 +54,27 @@ continuations themselves are deliberately not intercepted."
                                 options))))
 
 (define-event-stream-consumer call-with-openai-stream
-                              :sse
-                              "text/event-stream"
-                              "Consume OpenAI-compatible SSE events synchronously.
+    :sse
+  "text/event-stream"
+  "Consume OpenAI-compatible SSE events synchronously.
 
 EVENT-FUNCTION receives each decoded JSON object. Return :STOP from it to cancel
 the active request and complete normally. The HTTP response is closed before
 this function returns.")
 
 (define-event-stream-consumer call-with-ollama-stream
-                              :ndjson
-                              "application/x-ndjson"
-                              "Consume native Ollama NDJSON events synchronously.
+    :ndjson
+  "application/x-ndjson"
+  "Consume native Ollama NDJSON events synchronously.
 
 EVENT-FUNCTION receives each decoded JSON object. Return :STOP from it to cancel
 the active request and complete normally. The HTTP response is closed before
 this function returns.")
 
 (define-event-stream-consumer call-with-anthropic-stream
-                              :sse
-                              "text/event-stream"
-                              "Consume Anthropic-compatible SSE events synchronously.
+    :sse
+  "text/event-stream"
+  "Consume Anthropic-compatible SSE events synchronously.
 
 EVENT-FUNCTION receives each decoded JSON object. Return :STOP from it to cancel
 the active request and complete normally. The HTTP response is closed before

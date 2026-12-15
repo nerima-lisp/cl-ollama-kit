@@ -41,10 +41,10 @@
     (t headers)))
 
 (defun %request-headers (client body-supplied-p
-                                stream-p
-                                headers
-                                content-type
-                                accept)
+                         stream-p
+                         headers
+                         content-type
+                         accept)
   (let* ((request-headers (%normalize-headers headers))
          (authorization-override-p
           (%header-present-p "Authorization" request-headers))
@@ -73,13 +73,13 @@
           (%keyword-option options :accept +json-unspecified+)))
 
 (defun %make-network-request (client method
-                                     path
-                                     body-supplied-p
-                                     body
-                                     stream-p
-                                     headers
-                                     content-type
-                                     accept)
+                              path
+                              body-supplied-p
+                              body
+                              stream-p
+                              headers
+                              content-type
+                              accept)
   (multiple-value-bind (all-headers authorization-override-p)
       (%request-headers client
                         body-supplied-p
@@ -122,10 +122,10 @@ header with the same name. NIL suppresses the default header."
     (error 'ollama-argument-error :message "CLIENT must be an Ollama client."))
   (%validate-keyword-options options
                              '(:body :stream-p
-                                     :timeout
-                                     :headers
-                                     :content-type
-                                     :accept))
+                               :timeout
+                               :headers
+                               :content-type
+                               :accept))
   (multiple-value-bind (body-supplied-p body
                                         stream-p
                                         timeout
@@ -254,11 +254,11 @@ header with the same name. NIL suppresses the default header."
           (response-with-body response))))))
 
 (defun %perform-request-with-optional-body (client method
-                                                   path
-                                                   body-supplied-p
-                                                   body
-                                                   &rest
-                                                   options)
+                                            path
+                                            body-supplied-p
+                                            body
+                                            &rest
+                                              options)
   "Call PERFORM-REQUEST while preserving omitted versus explicit NIL BODY."
   (apply #'perform-request
          client
@@ -270,14 +270,14 @@ header with the same name. NIL suppresses the default header."
           options)))
 
 (defun send-http-request (client request
-                                 &key
-                                 timeout
-                                 cancel-token
-                                 collect-body-p
-                                 on-response-headers
-                                 on-body-chunk
-                                 (response-timeout +timeout-unspecified+)
-                                 (idle-timeout +timeout-unspecified+))
+                          &key
+                            timeout
+                            cancel-token
+                            collect-body-p
+                            on-response-headers
+                            on-body-chunk
+                            (response-timeout +timeout-unspecified+)
+                            (idle-timeout +timeout-unspecified+))
   (let* ((response-timeout
           (if (eq response-timeout +timeout-unspecified+)
               (client-response-timeout client)

@@ -24,21 +24,21 @@
   buffer)
 
 (defun %call-with-event-stream (client method
-                                       path
-                                       wire-format
-                                       event-function
-                                       accept
-                                       options)
+                                path
+                                wire-format
+                                event-function
+                                accept
+                                options)
   (unless (client-p client)
     (error 'ollama-argument-error :message "CLIENT must be an Ollama client."))
   (unless (functionp event-function)
     (error 'ollama-argument-error :message "EVENT-FUNCTION must be a function."))
   (%validate-keyword-options options
                              '(:body :timeout
-                                     :headers
-                                     :cancel-token
-                                     :response-timeout
-                                     :idle-timeout))
+                               :headers
+                               :cancel-token
+                               :response-timeout
+                               :idle-timeout))
   (let* ((body-supplied-p (%keyword-option-supplied-p options :body))
          (body (%keyword-option options :body nil))
          (encoded-body

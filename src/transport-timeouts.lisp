@@ -1,8 +1,8 @@
 (defun %call-with-http-timeout-monitor (cancel-token response-timeout
-                                                     idle-timeout
-                                                     on-response-headers
-                                                     on-body-chunk
-                                                     send-thunk)
+                                        idle-timeout
+                                        on-response-headers
+                                        on-body-chunk
+                                        send-thunk)
   (let* ((monitor-p (or response-timeout idle-timeout))
          (monitor-lock
           (when monitor-p
@@ -32,33 +32,28 @@
                (loop (let ((stopped-p nil)
                            (expired-kind nil))
                        (cl-concurrent-kit:with-lock-held (monitor-lock)
-                                                         (setf stopped-p monitor-stopped-p)
-                                                         (unless stopped-p
-                                                           (let* ((deadline
-                                                                   (if headers-received-p
-                                                                       idle-deadline
-                                                                       response-deadline))
-                                                                  (remaining
-                                                                   (and deadline
-                                                                        (/
-                                                                         (float
-                                                                          (-
-                                                                           deadline
-                                                                           (get-internal-real-time))
-                                                                          1d0)
-                                                                         internal-time-units-per-second))))
-                                                             (if (and remaining
-                                                                      (<=
-                                                                       remaining
-                                                                       0))
-                                                                 (setf expired-kind (if headers-received-p
-                                                                                        :idle
-                                                                                        :response))
-                                                                 (cl-concurrent-kit:condition-wait
-                                                                  monitor-condition
-                                                                  monitor-lock
-                                                                  :timeout
-                                                                  remaining)))))
+                         (setf stopped-p monitor-stopped-p)
+                         (unless stopped-p
+                           (let* ((deadline
+                                   (if headers-received-p
+                                       idle-deadline
+                                       response-deadline))
+                                  (remaining
+                                   (and deadline
+                                        (/
+                                         (float
+                                          (- deadline (get-internal-real-time))
+                                          1d0)
+                                         internal-time-units-per-second))))
+                             (if (and remaining (<= remaining 0))
+                                 (setf expired-kind (if headers-received-p
+                                                        :idle
+                                                        :response))
+                                 (cl-concurrent-kit:condition-wait
+                                  monitor-condition
+                                  monitor-lock
+                                  :timeout
+                                  remaining)))))
                        (when stopped-p
                          (return))
                        (when expired-kind
@@ -66,38 +61,32 @@
                              (http-kit/client:http-client-cancel-request
                               cancel-token)
                            (cl-concurrent-kit:with-lock-held (monitor-lock)
-                                                             (setf monitor-timeout-kind expired-kind)))
+                             (setf monitor-timeout-kind expired-kind)))
                          (return)))))
              (record-response-headers ()
                (when monitor-p
                  (cl-concurrent-kit:with-lock-held (monitor-lock)
-                                                   (setf headers-received-p t
-                                                         idle-deadline (and
-                                                                        idle-timeout
-                                                                        (deadline-after
-                                                                         idle-timeout)))
-                                                   (cl-concurrent-kit:condition-notify
-                                                    monitor-condition))))
+                   (setf headers-received-p t
+                         idle-deadline (and idle-timeout
+                                            (deadline-after idle-timeout)))
+                   (cl-concurrent-kit:condition-notify monitor-condition))))
              (record-body-chunk ()
                (when monitor-p
                  (cl-concurrent-kit:with-lock-held (monitor-lock)
-                                                   (when headers-received-p
-                                                     (setf idle-deadline (and
-                                                                          idle-timeout
-                                                                          (deadline-after
-                                                                           idle-timeout))))
-                                                   (cl-concurrent-kit:condition-notify
-                                                    monitor-condition))))
+                   (when headers-received-p
+                     (setf idle-deadline (and idle-timeout
+                                              (deadline-after idle-timeout))))
+                   (cl-concurrent-kit:condition-notify monitor-condition))))
              (call-callback (callback arguments)
                (when callback
                  (let ((returned-p nil))
                    (unwind-protect
-                       (prog1
-                         (handler-bind ((error
-                                         (lambda (condition)
-                                           (setf callback-condition condition))))
-                           (apply callback arguments))
-                         (setf returned-p t))
+                        (prog1
+                            (handler-bind ((error
+                                            (lambda (condition)
+                                              (setf callback-condition condition))))
+                              (apply callback arguments))
+                          (setf returned-p t))
                      (if returned-p
                          (setf callback-condition nil)
                          (http-kit/client:http-client-cancel-request
@@ -105,9 +94,8 @@
              (stop-monitor ()
                (when monitor-thread
                  (cl-concurrent-kit:with-lock-held (monitor-lock)
-                                                   (setf monitor-stopped-p t)
-                                                   (cl-concurrent-kit:condition-notify
-                                                    monitor-condition))
+                   (setf monitor-stopped-p t)
+                   (cl-concurrent-kit:condition-notify monitor-condition))
                  (cl-concurrent-kit:join-thread monitor-thread)))
              (response-header-callback ()
                (when (or monitor-p on-response-headers)
@@ -124,13 +112,13 @@
                                                             :name
                                                             "cl-ollama-kit HTTP timeout monitor")))
       (unwind-protect
-          (handler-case (progn
-                          (setf response (funcall send-thunk
-                                                  (response-header-callback)
-                                                  (body-chunk-callback)))
-                          (setf send-returned-p t))
-            (error (condition)
-              (setf send-condition condition)))
+           (handler-case (progn
+                           (setf response (funcall send-thunk
+                                                   (response-header-callback)
+                                                   (body-chunk-callback)))
+                           (setf send-returned-p t))
+             (error (condition)
+               (setf send-condition condition)))
         (unwind-protect (stop-monitor)
           (unless send-returned-p
             (http-kit/client:http-client-cancel-request cancel-token))))

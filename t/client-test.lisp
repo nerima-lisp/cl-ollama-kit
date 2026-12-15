@@ -16,39 +16,39 @@
                                    :base-url
                                    (loopback-http-server-url server))))
                 (unwind-protect
-                    (multiple-value-bind (value response)
-                        (request-json client
-                                      :post
-                                      "/api/chat"
-                                      :body
-                                      (json-object "model"
-                                                   "tiny"
-                                                   "prompt"
-                                                   "日本😀"))
-                      (let* ((request (loopback-http-server-request server))
-                             (payload
-                              (json-kit:parse
-                               (cl-codec-kit:octets-to-string
-                                (http-message-kit:http-request-body request)
-                                :encoding
-                                :utf-8))))
-                        (assert (http-message-kit:http-request-p request))
-                        (assert (http-message-kit:http-response-p response))
-                        (assert
-                         (= 200
-                            (http-message-kit:http-response-status response)))
-                        (assert (hash-table-p value))
-                        (assert (eq t (gethash "ok" value)))
-                        (assert
-                         (string-equal "POST"
-                                       (http-message-kit:http-request-method
-                                        request)))
-                        (assert
-                         (equal "/api/chat"
-                                (http-message-kit:http-request-target request)))
-                        (assert (equal "日本😀" (gethash "prompt" payload))))
-                      (http-kit/client:http-client-clear-connections
-                       http-client)))))
+                     (multiple-value-bind (value response)
+                         (request-json client
+                                       :post
+                                       "/api/chat"
+                                       :body
+                                       (json-object "model"
+                                                    "tiny"
+                                                    "prompt"
+                                                    "日本😀"))
+                       (let* ((request (loopback-http-server-request server))
+                              (payload
+                               (json-kit:parse
+                                (cl-codec-kit:octets-to-string
+                                 (http-message-kit:http-request-body request)
+                                 :encoding
+                                 :utf-8))))
+                         (assert (http-message-kit:http-request-p request))
+                         (assert (http-message-kit:http-response-p response))
+                         (assert
+                          (= 200
+                             (http-message-kit:http-response-status response)))
+                         (assert (hash-table-p value))
+                         (assert (eq t (gethash "ok" value)))
+                         (assert
+                          (string-equal "POST"
+                                        (http-message-kit:http-request-method
+                                         request)))
+                         (assert
+                          (equal "/api/chat"
+                                 (http-message-kit:http-request-target request)))
+                         (assert (equal "日本😀" (gethash "prompt" payload))))
+                       (http-kit/client:http-client-clear-connections
+                        http-client)))))
           (it "adds authentication and JSON headers"
               (let* ((server
                       (make-loopback-http-server :body
@@ -62,11 +62,11 @@
                                    :api-key
                                    "secret")))
                 (unwind-protect
-                    (request-json client
-                                  :post
-                                  "/api/generate"
-                                  :body
-                                  (json-object "x" 1))
+                     (request-json client
+                                   :post
+                                   "/api/generate"
+                                   :body
+                                   (json-object "x" 1))
                   (close-client client))
                 (let* ((request (loopback-http-server-request server))
                        (headers (http-message-kit:http-request-headers request)))
@@ -100,40 +100,40 @@
                      (client
                       (make-client :base-url (loopback-http-server-url server))))
                 (unwind-protect
-                    (let* ((response
-                            (request-raw client
-                                         :post
-                                         "/blobs/sha256:abc"
-                                         :body
-                                         body
-                                         :content-type
-                                         "application/octet-stream"
-                                         :accept
-                                         "application/octet-stream"))
-                           (request (loopback-http-server-request server))
-                           (headers
-                            (http-message-kit:http-request-headers request)))
-                      (assert (http-message-kit:http-request-p request))
-                      (assert (http-message-kit:http-response-p response))
-                      (assert
-                       (= 201 (http-message-kit:http-response-status response)))
-                      (assert
-                       (equalp
-                        (cl-codec-kit:string-to-octets "created"
-                                                       :encoding
-                                                       :utf-8)
-                        (http-message-kit:http-response-body response)))
-                      (assert
-                       (equalp body
-                               (http-message-kit:http-request-body request)))
-                      (assert
-                       (string= "application/octet-stream"
-                                (http-message-kit:http-header-value headers
-                                                                    "Content-Type")))
-                      (assert
-                       (string= "application/octet-stream"
-                                (http-message-kit:http-header-value headers
-                                                                    "Accept"))))
+                     (let* ((response
+                             (request-raw client
+                                          :post
+                                          "/blobs/sha256:abc"
+                                          :body
+                                          body
+                                          :content-type
+                                          "application/octet-stream"
+                                          :accept
+                                          "application/octet-stream"))
+                            (request (loopback-http-server-request server))
+                            (headers
+                             (http-message-kit:http-request-headers request)))
+                       (assert (http-message-kit:http-request-p request))
+                       (assert (http-message-kit:http-response-p response))
+                       (assert
+                        (= 201 (http-message-kit:http-response-status response)))
+                       (assert
+                        (equalp
+                         (cl-codec-kit:string-to-octets "created"
+                                                        :encoding
+                                                        :utf-8)
+                         (http-message-kit:http-response-body response)))
+                       (assert
+                        (equalp body
+                                (http-message-kit:http-request-body request)))
+                       (assert
+                        (string= "application/octet-stream"
+                                 (http-message-kit:http-header-value headers
+                                                                     "Content-Type")))
+                       (assert
+                        (string= "application/octet-stream"
+                                 (http-message-kit:http-header-value headers
+                                                                     "Accept"))))
                   (close-client client))))
           (it-each (("present" 200 t) ("missing" 404 nil))
                    "reports blob ~A status"
@@ -143,14 +143,15 @@
                            (make-client :base-url
                                         (loopback-http-server-url server))))
                      (unwind-protect
-                         (progn
-                           (assert
-                            (eql expected
-                                 (blob-exists-p client "sha256:present")))
-                           (assert
-                            (string-equal "HEAD"
-                                          (http-message-kit:http-request-method
-                                           (loopback-http-server-request server)))))
+                          (progn
+                            (assert
+                             (eql expected
+                                  (blob-exists-p client "sha256:present")))
+                            (assert
+                             (string-equal "HEAD"
+                                           (http-message-kit:http-request-method
+                                            (loopback-http-server-request
+                                             server)))))
                        (close-client client))))
           (it-each
            (("structured API error" 404
@@ -173,9 +174,9 @@
                    (make-client :base-url (loopback-http-server-url server)))
                   (condition nil))
              (unwind-protect
-                 (handler-case (request-json client :get "/version")
-                   (ollama-http-error (caught)
-                     (setf condition caught)))
+                  (handler-case (request-json client :get "/version")
+                    (ollama-http-error (caught)
+                      (setf condition caught)))
                (close-client client))
              (assert
               (if (eq expected-condition :api)
@@ -239,14 +240,14 @@
               (let ((client (make-client :api-key "secret"))
                     (condition nil))
                 (unwind-protect
-                    (handler-case (request-json client
-                                                :get
-                                                "/version"
-                                                :headers
-                                                '(("Authorization" .
-                                                                   "Basic bad")))
-                      (ollama-argument-error (caught)
-                        (setf condition caught)))
+                     (handler-case (request-json client
+                                                 :get
+                                                 "/version"
+                                                 :headers
+                                                 '(("Authorization" .
+                                                    "Basic bad")))
+                       (ollama-argument-error (caught)
+                         (setf condition caught)))
                   (close-client client))
                 (assert (typep condition 'ollama-argument-error)))
               (dolist (path '("/../secret" "\\secret"))
@@ -272,21 +273,22 @@
                      (request-condition nil)
                      (response-condition nil))
                 (unwind-protect
-                    (progn
-                      (handler-case (request-json client
-                                                  :post
-                                                  "/chat"
-                                                  :body
-                                                  (json-object "x" "123"))
-                        (ollama-argument-error (caught)
-                          (setf request-condition caught)))
-                      (assert (typep request-condition 'ollama-argument-error))
-                      (assert (null (loopback-http-server-request server)))
-                      (handler-case (request-json client :get "/version")
-                        (ollama-protocol-error (caught)
-                          (setf response-condition caught)))
-                      (assert (typep response-condition 'ollama-protocol-error))
-                      (assert
-                       (http-message-kit:http-request-p
-                        (loopback-http-server-request server))))
+                     (progn
+                       (handler-case (request-json client
+                                                   :post
+                                                   "/chat"
+                                                   :body
+                                                   (json-object "x" "123"))
+                         (ollama-argument-error (caught)
+                           (setf request-condition caught)))
+                       (assert (typep request-condition 'ollama-argument-error))
+                       (assert (null (loopback-http-server-request server)))
+                       (handler-case (request-json client :get "/version")
+                         (ollama-protocol-error (caught)
+                           (setf response-condition caught)))
+                       (assert
+                        (typep response-condition 'ollama-protocol-error))
+                       (assert
+                        (http-message-kit:http-request-p
+                         (loopback-http-server-request server))))
                   (close-client client)))))
